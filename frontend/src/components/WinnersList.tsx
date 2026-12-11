@@ -34,7 +34,7 @@ export function WinnersList() {
             <p className="text-xs uppercase tracking-[0.3em] text-gold">
               {categoryEmoji[w.category.slug] ?? "🏆"} {w.category.name}
             </p>
-            <p className="mt-2 font-display text-2xl">{w.nominee.name}</p>
+            <p className="mt-2 font-display text-2xl uppercase tracking-wide">{w.nominee.name}</p>
             <p className="text-sm text-white/50">{w.total_votes} votos</p>
           </div>
         </article>

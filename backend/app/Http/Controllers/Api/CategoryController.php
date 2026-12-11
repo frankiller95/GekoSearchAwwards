@@ -19,7 +19,7 @@ class CategoryController extends Controller
         $categories = Category::query()
             ->where('is_active', true)
             ->withCount('nominees')
-            ->with('winner.nominee')
+            ->with(['winner.nominee', 'nominees'])
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
@@ -38,6 +38,11 @@ class CategoryController extends Controller
                 'nominees_count' => $category->nominees_count,
                 'has_voted' => $votedCategoryIds->has($category->id),
                 'winner' => $this->winnerPayload($category),
+                'nominees' => $category->nominees->map(fn ($n) => [
+                    'id' => $n->id,
+                    'name' => $n->name,
+                    'photo_url' => $n->photo_url,
+                ]),
             ]),
         ]);
     }

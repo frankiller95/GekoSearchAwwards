@@ -37,9 +37,34 @@ export function CategoryGrid() {
         >
           <span className="absolute right-5 top-4 font-display text-5xl text-white/5">{String(i + 1).padStart(2, "0")}</span>
           <span className="text-4xl">{categoryEmoji[category.slug] ?? "🏆"}</span>
-          <h3 className="mt-4 font-display text-2xl">{category.name}</h3>
+          <h3 className="mt-4 font-display text-2xl uppercase tracking-[0.08em]">{category.name}</h3>
           {category.description && <p className="mt-2 text-sm text-white/60">{category.description}</p>}
-          <p className="mt-2 text-xs uppercase tracking-widest text-white/40">{category.nominees_count} nominados</p>
+
+          <div className="mt-5 flex items-center">
+            <div className="flex -space-x-3">
+              {category.nominees.map((n) =>
+                n.photo_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={n.id}
+                    src={n.photo_url}
+                    alt={n.name}
+                    title={n.name}
+                    className="h-11 w-11 rounded-full border-2 border-ink object-cover object-[50%_20%]"
+                  />
+                ) : (
+                  <span
+                    key={n.id}
+                    title={n.name}
+                    className="grid h-11 w-11 place-items-center rounded-full border-2 border-ink bg-gold/30 text-xs font-bold text-gold"
+                  >
+                    {n.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+                  </span>
+                ),
+              )}
+            </div>
+            <p className="ml-4 text-xs uppercase tracking-widest text-white/40">{category.nominees_count} nominados</p>
+          </div>
 
           <div className="mt-auto pt-6">
             {category.winner ? (

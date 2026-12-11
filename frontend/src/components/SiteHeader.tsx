@@ -1,16 +1,19 @@
 import Link from "next/link";
+import { BrandLockup } from "./BrandLockup";
 
-export function SiteHeader() {
+/** En el inicio el logo va grande en el hero, así que ahí se usa showLogo={false}. */
+export function SiteHeader({ showLogo = true }: { showLogo?: boolean }) {
   return (
-    <header className="sticky top-0 z-20 border-b border-white/10 bg-ink/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-gold text-lg font-black text-ink">G</span>
-          <span className="font-display text-lg tracking-wide">
-            Geko Share <span className="text-gold">Awards</span>
-          </span>
-        </Link>
-        <nav className="flex items-center gap-6 text-sm text-white/70">
+    <header className={`relative z-20 ${showLogo ? "border-b border-white/10 bg-ink/70 backdrop-blur" : ""}`}>
+      <div className={`mx-auto flex max-w-6xl items-center px-5 py-5 ${showLogo ? "justify-center md:justify-between" : "justify-end"}`}>
+        {showLogo && (
+          <Link href="/" aria-label="Inicio">
+            <BrandLockup size="sm" />
+          </Link>
+        )}
+        <nav
+          className={`items-center gap-8 font-display text-sm uppercase tracking-[0.2em] text-white/70 ${showLogo ? "hidden md:flex" : "flex"}`}
+        >
           <Link href="/#categorias" className="hover:text-gold">Categorías</Link>
           <Link href="/ganadores" className="hover:text-gold">Ganadores</Link>
         </nav>

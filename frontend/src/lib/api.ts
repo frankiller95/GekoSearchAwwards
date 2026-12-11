@@ -17,6 +17,7 @@ export type CategorySummary = {
   nominees_count: number;
   has_voted: boolean;
   winner: Winner | null;
+  nominees: Pick<Nominee, "id" | "name" | "photo_url">[];
 };
 
 export type Nominee = {
@@ -26,7 +27,7 @@ export type Nominee = {
   photo_url: string | null;
 };
 
-export type CategoryDetail = Omit<CategorySummary, "nominees_count"> & {
+export type CategoryDetail = Omit<CategorySummary, "nominees_count" | "nominees"> & {
   voted_nominee_id: number | null;
   nominees: Nominee[];
 };

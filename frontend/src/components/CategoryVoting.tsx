@@ -66,7 +66,7 @@ export function CategoryVoting({ params }: { params: Promise<{ slug: string }> }
       <div className="mt-6 flex flex-col items-start gap-2">
         <span className="text-5xl">{categoryEmoji[category.slug] ?? "🏆"}</span>
         <p className="text-xs uppercase tracking-[0.3em] text-gold">Categoría</p>
-        <h1 className="font-display text-4xl sm:text-5xl">{category.name}</h1>
+        <h1 className="text-gold-gradient font-display text-4xl uppercase tracking-[0.1em] sm:text-6xl">{category.name}</h1>
         {category.description && <p className="max-w-2xl text-white/60">{category.description}</p>}
       </div>
 
@@ -108,7 +108,7 @@ export function CategoryVoting({ params }: { params: Promise<{ slug: string }> }
             >
               <NomineeAvatar name={nominee.name} photoUrl={nominee.photo_url} />
               <div className="p-4">
-                <p className="font-semibold">{nominee.name}</p>
+                <p className="font-display text-lg uppercase tracking-wide">{nominee.name}</p>
                 {nominee.description && <p className="mt-1 line-clamp-2 text-xs text-white/50">{nominee.description}</p>}
                 {isMyVote && <p className="mt-2 text-xs font-semibold text-gold">Tu voto</p>}
                 {isWinner && <p className="mt-2 text-xs font-semibold text-gold">🏆 Ganador</p>}
@@ -128,7 +128,7 @@ export function CategoryVoting({ params }: { params: Promise<{ slug: string }> }
             type="button"
             onClick={vote}
             disabled={!selected || submitting}
-            className="rounded-full bg-gold px-10 py-4 font-bold uppercase tracking-wider text-ink shadow-xl transition hover:bg-gold-light disabled:opacity-40"
+            className="rounded-full bg-gold px-10 py-4 font-display text-lg uppercase tracking-[0.15em] text-ink shadow-xl transition hover:bg-gold-light disabled:opacity-40"
           >
             {submitting ? "Enviando…" : selected ? "Confirmar voto" : "Selecciona un nominado"}
           </button>

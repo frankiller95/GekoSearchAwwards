@@ -43,7 +43,7 @@ cd backend
 composer install
 cp .env.example .env        # configura DB_* y ADMIN_KEY
 php artisan key:generate
-php artisan migrate --seed  # en local también crea nominados de prueba
+php artisan migrate --seed  # categorías + nominados oficiales
 php artisan serve           # http://localhost:8000
 php artisan test
 ```
@@ -62,7 +62,14 @@ npm run dev                 # http://localhost:3000
 - **Backend**: sube `backend/`, apunta el dominio/subdominio de la API a `backend/public`, ejecuta
   `composer install --no-dev --optimize-autoloader`, crea `.env` con `APP_ENV=production`, `APP_DEBUG=false`,
   datos de la base, `ADMIN_KEY` segura y `CORS_ALLOWED_ORIGINS=https://tu-dominio-del-frontend`; luego
-  `php artisan migrate --force && php artisan db:seed --class=CategorySeeder --force`.
+  `php artisan migrate --force && php artisan db:seed --force`.
 - **Frontend**: necesita hosting con Node.js. Directorio raíz `frontend/`, build `npm run build`,
   start `npm start`, variable `NEXT_PUBLIC_API_URL=https://tu-api/api` (se fija en el build).
 - Si la API queda detrás de un proxy o CDN (p. ej. Cloudflare), configura `TRUSTED_PROXIES` para que la IP real del votante se lea bien.
+
+## Nominados y fotos
+
+- La lista oficial está en `backend/database/seeders/NomineeSeeder.php`. Al volver a ejecutar `php artisan db:seed` se sincroniza:
+  los nominados que salgan de la lista se borran junto con sus votos.
+- Las fotos están en `frontend/public/nominados/*.webp` (1200 px de ancho, unos 45 KB cada una) y el campo `photo_url` guarda la ruta relativa al frontend.
+- El logo dorado de Geko está en `frontend/public/logo-geko.svg`.

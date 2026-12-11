@@ -1,7 +1,16 @@
 /* eslint-disable @next/next/no-img-element */
 export function NomineeAvatar({ name, photoUrl, className = "" }: { name: string; photoUrl: string | null; className?: string }) {
   if (photoUrl) {
-    return <img src={photoUrl} alt={name} className={`aspect-square w-full object-cover ${className}`} />;
+    return (
+      <div className="overflow-hidden">
+        <img
+        src={photoUrl}
+        alt={name}
+        loading="lazy"
+          className={`aspect-[4/5] w-full object-cover object-[50%_25%] transition duration-500 group-hover:scale-105 ${className}`}
+        />
+      </div>
+    );
   }
 
   const initials = name
@@ -12,8 +21,8 @@ export function NomineeAvatar({ name, photoUrl, className = "" }: { name: string
     .toUpperCase();
 
   return (
-    <div className={`grid aspect-square w-full place-items-center bg-gradient-to-br from-gold/30 via-white/5 to-transparent ${className}`}>
-      <span className="font-display text-5xl text-gold/80">{initials}</span>
+    <div className={`grid aspect-[4/5] w-full place-items-center bg-gradient-to-br from-gold/30 via-white/5 to-transparent ${className}`}>
+      <span className="text-gold-gradient font-display text-6xl">{initials}</span>
     </div>
   );
 }
