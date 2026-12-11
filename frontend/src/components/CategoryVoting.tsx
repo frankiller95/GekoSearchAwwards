@@ -23,7 +23,12 @@ export function CategoryVoting({ params }: { params: Promise<{ slug: string }> }
       .catch((e: ApiError) => (e.status === 404 ? setNotFound(true) : setMessage({ type: "error", text: e.message })));
   }, [slug]);
 
-  useEffect(load, [load]);
+  useEffect(() => {
+    load();
+    // Detecta si el control maestro cierra la votación mientras el usuario está aquí.
+    const timer = setInterval(load, 10_000);
+    return () => clearInterval(timer);
+  }, [load]);
 
   async function vote() {
     if (!selected) return;
@@ -47,7 +52,7 @@ export function CategoryVoting({ params }: { params: Promise<{ slug: string }> }
   if (notFound) {
     return (
       <div className="py-24 text-center">
-        <p className="text-white/60">Esta categoría no existe.</p>
+        <p className="text-white/60">Esta categoría aún no está disponible.</p>
         <Link href="/" className="mt-4 inline-block text-gold underline">Volver al inicio</Link>
       </div>
     );
@@ -57,7 +62,8 @@ export function CategoryVoting({ params }: { params: Promise<{ slug: string }> }
     return <div className="py-24 text-center text-white/50">{message?.text ?? "Cargando nominados…"}</div>;
   }
 
-  const canVote = votingOpen && !category.has_voted && !category.winner;
+  const isOpen = votingOpen && category.voting_status === "open";
+  const canVote = isOpen && !category.has_voted && !category.winner;
 
   return (
     <div>
@@ -84,8 +90,8 @@ export function CategoryVoting({ params }: { params: Promise<{ slug: string }> }
         </p>
       )}
 
-      {!votingOpen && !category.winner && (
-        <p className="mt-8 rounded-xl border border-white/15 bg-white/5 p-4 text-white/80">Las votaciones están cerradas.</p>
+      {!isOpen && !category.winner && (
+        <p className="mt-8 rounded-xl border border-white/15 bg-white/5 p-4 text-white/80">La votación de esta categoría está cerrada.</p>
       )}
 
       <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">

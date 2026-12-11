@@ -17,10 +17,10 @@ class VoteController extends Controller
      */
     public function store(Request $request, Category $category): JsonResponse
     {
-        abort_unless($category->is_active, 404);
+        abort_unless($category->isPublic(), 404);
 
-        if (! config('awards.voting_open')) {
-            return response()->json(['message' => 'Las votaciones están cerradas.'], 403);
+        if (! config('awards.voting_open') || ! $category->isVotingOpen()) {
+            return response()->json(['message' => 'La votación de esta categoría está cerrada.'], 403);
         }
 
         if ($category->winner()->whereNotNull('revealed_at')->exists()) {

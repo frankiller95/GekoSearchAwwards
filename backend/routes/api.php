@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\MasterControlController;
 use App\Http\Controllers\Api\VoteController;
 use App\Http\Controllers\Api\WinnerController;
 use App\Http\Middleware\EnsureAdminKey;
@@ -16,6 +17,11 @@ Route::get('/winners', [WinnerController::class, 'index']);
 
 Route::prefix('admin')->middleware(EnsureAdminKey::class)->group(function () {
     Route::get('/results', [WinnerController::class, 'results']);
+
+    // Control maestro: estado de la votación por categoría (hidden | open | closed).
+    Route::get('/master-control', [MasterControlController::class, 'index']);
+    Route::patch('/categories/{category}/status', [MasterControlController::class, 'update']);
+
     Route::post('/categories/{category}/reveal-winner', [WinnerController::class, 'reveal']);
     Route::delete('/categories/{category}/winner', [WinnerController::class, 'destroy']);
 

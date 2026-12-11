@@ -9,12 +9,22 @@ export function CategoryGrid() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api<{ data: CategorySummary[] }>("/categories")
-      .then((res) => setCategories(res.data))
-      .catch((e: Error) => setError(e.message));
+    // Se consulta periódicamente para que las categorías aparezcan en cuanto
+    // se habiliten desde el control maestro, sin recargar la página.
+    const load = () =>
+      api<{ data: CategorySummary[] }>("/categories")
+        .then((res) => {
+          setCategories(res.data);
+          setError(null);
+        })
+        .catch((e: Error) => setError(e.message));
+
+    load();
+    const timer = setInterval(load, 10_000);
+    return () => clearInterval(timer);
   }, []);
 
-  if (error) {
+  if (error && !categories) {
     return <p className="rounded-xl border border-red-400/30 bg-red-500/10 p-6 text-center text-red-200">{error}</p>;
   }
 
@@ -24,6 +34,18 @@ export function CategoryGrid() {
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i} className="h-56 animate-pulse rounded-2xl bg-white/5" />
         ))}
+      </div>
+    );
+  }
+
+  if (categories.length === 0) {
+    return (
+      <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-16 text-center">
+        <p className="text-4xl">🔒</p>
+        <p className="mt-4 font-display text-2xl uppercase tracking-[0.1em]">Muy pronto</p>
+        <p className="mx-auto mt-2 max-w-md text-white/60">
+          Las categorías se irán revelando una a una durante la premiación. Mantén esta página abierta.
+        </p>
       </div>
     );
   }
@@ -70,6 +92,10 @@ export function CategoryGrid() {
             {category.winner ? (
               <Link href={`/categorias/${category.slug}`} className="block rounded-full bg-gold/15 px-5 py-2.5 text-center text-sm font-semibold text-gold">
                 🏆 Ganador: {category.winner.name}
+              </Link>
+            ) : category.voting_status === "closed" ? (
+              <Link href={`/categorias/${category.slug}`} className="block rounded-full border border-white/15 px-5 py-2.5 text-center text-sm text-white/50">
+                {category.has_voted ? "✓ Ya votaste · " : ""}Votación cerrada
               </Link>
             ) : category.has_voted ? (
               <Link href={`/categorias/${category.slug}`} className="block rounded-full border border-white/15 px-5 py-2.5 text-center text-sm text-white/70">

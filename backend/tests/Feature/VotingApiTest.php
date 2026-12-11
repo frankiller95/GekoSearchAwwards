@@ -17,6 +17,7 @@ class VotingApiTest extends TestCase
         parent::setUp();
         $this->seed([CategorySeeder::class, NomineeSeeder::class]);
         config(['awards.admin_key' => 'secret', 'awards.voting_open' => true]);
+        Category::query()->update(['voting_status' => Category::STATUS_OPEN]);
     }
 
     private function voteFrom(string $ip, Category $category, int $nomineeId)
@@ -102,5 +103,65 @@ class VotingApiTest extends TestCase
 
         $this->postJson("/api/admin/categories/{$slug}/reveal-winner", [], ['X-Admin-Key' => 'secret'])
             ->assertStatus(422);
+    }
+
+    public function test_categories_start_hidden_and_the_master_control_opens_and_closes_them(): void
+    {
+        Category::query()->update(['voting_status' => Category::STATUS_HIDDEN]);
+        $category = Category::first();
+        $nominee = $category->nominees->first()->id;
+        $admin = ['X-Admin-Key' => 'secret'];
+
+        // Ocultas: no se listan, no se pueden ver ni votar.
+        $this->getJson('/api/categories')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson("/api/categories/{$category->slug}")->assertNotFound();
+        $this->voteFrom('10.0.0.1', $category, $nominee)->assertNotFound();
+
+        // El control maestro requiere la clave.
+        $this->getJson('/api/admin/master-control')->assertUnauthorized();
+        $this->patchJson("/api/admin/categories/{$category->slug}/status", ['voting_status' => 'open'])->assertUnauthorized();
+        $this->patchJson("/api/admin/categories/{$category->slug}/status", ['voting_status' => 'nope'], $admin)->assertUnprocessable();
+
+        // Abrir: visible y acepta votos.
+        $this->patchJson("/api/admin/categories/{$category->slug}/status", ['voting_status' => 'open'], $admin)
+            ->assertOk()
+            ->assertJsonPath('data.voting_status', 'open');
+        $this->getJson('/api/categories')->assertJsonCount(1, 'data')->assertJsonPath('data.0.voting_status', 'open');
+        $this->voteFrom('10.0.0.1', $category, $nominee)->assertCreated();
+
+        // Cerrar: sigue visible pero ya no acepta votos.
+        $this->patchJson("/api/admin/categories/{$category->slug}/status", ['voting_status' => 'closed'], $admin)->assertOk();
+        $this->getJson("/api/categories/{$category->slug}")->assertOk()->assertJsonPath('data.voting_status', 'closed');
+        $this->voteFrom('10.0.0.2', $category, $nominee)->assertForbidden();
+
+        $this->getJson('/api/admin/master-control', $admin)
+            ->assertOk()
+            ->assertJsonCount(5, 'data')
+            ->assertJsonPath('data.0.voting_status', 'closed')
+            ->assertJsonPath('data.0.votes_count', 1)
+            ->assertJsonPath('data.1.voting_status', 'hidden');
+    }
+
+    public function test_master_control_reports_votes_and_percentages_per_nominee(): void
+    {
+        $category = Category::first();
+        [$a, $b, $c] = $category->nominees->pluck('id')->all();
+
+        $this->voteFrom('10.0.0.1', $category, $b);
+        $this->voteFrom('10.0.0.2', $category, $b);
+        $this->voteFrom('10.0.0.3', $category, $b);
+        $this->voteFrom('10.0.0.4', $category, $a);
+
+        $this->getJson('/api/admin/master-control', ['X-Admin-Key' => 'secret'])
+            ->assertOk()
+            ->assertJsonPath('data.0.votes_count', 4)
+            ->assertJsonPath('data.0.tie_break', false)
+            ->assertJsonPath('data.0.nominees.0.id', $b)
+            ->assertJsonPath('data.0.nominees.0.position', 1)
+            ->assertJsonPath('data.0.nominees.0.votes', 3)
+            ->assertJsonPath('data.0.nominees.0.percent', 75)
+            ->assertJsonPath('data.0.nominees.1.id', $a)
+            ->assertJsonPath('data.0.nominees.1.percent', 25)
+            ->assertJsonPath('data.0.nominees.2.votes', 0);
     }
 }

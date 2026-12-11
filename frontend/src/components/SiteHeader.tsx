@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { BrandLockup } from "./BrandLockup";
 
+/** Cambiar a true cuando se publiquen los ganadores. */
+const SHOW_WINNERS = false;
+
 /** En el inicio el logo va grande en el hero, así que ahí se usa showLogo={false}. */
 export function SiteHeader({ showLogo = true }: { showLogo?: boolean }) {
   return (
@@ -15,7 +18,7 @@ export function SiteHeader({ showLogo = true }: { showLogo?: boolean }) {
           className={`items-center gap-8 font-display text-sm uppercase tracking-[0.2em] text-white/70 ${showLogo ? "hidden md:flex" : "flex"}`}
         >
           <Link href="/#categorias" className="hover:text-gold">Categorías</Link>
-          <Link href="/ganadores" className="hover:text-gold">Ganadores</Link>
+          {SHOW_WINNERS && <Link href="/ganadores" className="hover:text-gold">Ganadores</Link>}
         </nav>
       </div>
     </header>

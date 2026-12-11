@@ -9,12 +9,16 @@ export type Winner = {
   revealed_at: string;
 };
 
+/** Estado controlado desde /control-maestro. */
+export type VotingStatus = "hidden" | "open" | "closed";
+
 export type CategorySummary = {
   id: number;
   name: string;
   slug: string;
   description: string | null;
   image_url: string | null;
+  voting_status: VotingStatus;
   nominees_count: number;
   has_voted: boolean;
   winner: Winner | null;
@@ -40,6 +44,19 @@ export type AdminResult = {
   total_votes: number;
   winner_nominee_id: number | null;
   nominees: { id: number; name: string; votes: number }[];
+};
+
+export type MasterControlCategory = {
+  id: number;
+  name: string;
+  slug: string;
+  voting_status: VotingStatus;
+  nominees_count: number;
+  votes_count: number;
+  /** El primer lugar se definió por desempate. */
+  tie_break: boolean;
+  /** Ordenados del primer al último lugar. */
+  nominees: { id: number; name: string; photo_url: string | null; position: number; votes: number; percent: number }[];
 };
 
 export type PublicWinner = {

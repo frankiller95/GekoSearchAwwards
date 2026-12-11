@@ -16,11 +16,14 @@ cd "$APP_DIR/backend"
 echo "==> Dependencias PHP"
 "$PHP" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
 
-echo "==> Migraciones"
-"$PHP" artisan migrate --force
+echo "==> Migraciones (solo las pendientes; no borra tablas ni datos)"
+# IMPORTANTE: usar únicamente "migrate". Nunca migrate:fresh, migrate:refresh,
+# migrate:reset ni db:wipe aquí: esos comandos borran la base de datos.
+"$PHP" artisan migrate:status --pending --no-ansi || true
+"$PHP" artisan migrate --force --no-interaction
 
 echo "==> Frontend (frontend/out -> backend/public)"
-for item in index.html 404.html 404 _next _not-found admin categorias ganadores nominados logo-geko.svg favicon.ico; do
+for item in index.html 404.html 404 _next _not-found admin control-maestro categorias ganadores nominados logo-geko.svg favicon.ico; do
   rm -rf "public/$item"
 done
 find public -maxdepth 1 -name '*.txt' ! -name robots.txt -delete

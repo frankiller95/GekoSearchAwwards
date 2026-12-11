@@ -11,13 +11,14 @@ use Illuminate\Http\Request;
 class CategoryController extends Controller
 {
     /**
-     * Lista de categorías activas, con el ganador si ya fue revelado
+     * Lista de categorías visibles (habilitadas desde el control maestro), con el ganador si ya fue revelado
      * y si la IP actual ya votó en cada una.
      */
     public function index(Request $request): JsonResponse
     {
         $categories = Category::query()
             ->where('is_active', true)
+            ->where('voting_status', '!=', Category::STATUS_HIDDEN)
             ->withCount('nominees')
             ->with(['winner.nominee', 'nominees'])
             ->orderBy('sort_order')
@@ -35,6 +36,7 @@ class CategoryController extends Controller
                 'slug' => $category->slug,
                 'description' => $category->description,
                 'image_url' => $category->image_url,
+                'voting_status' => $category->voting_status,
                 'nominees_count' => $category->nominees_count,
                 'has_voted' => $votedCategoryIds->has($category->id),
                 'winner' => $this->winnerPayload($category),
@@ -52,7 +54,7 @@ class CategoryController extends Controller
      */
     public function show(Request $request, Category $category): JsonResponse
     {
-        abort_unless($category->is_active, 404);
+        abort_unless($category->isPublic(), 404);
 
         $category->load(['nominees', 'winner.nominee']);
 
@@ -68,6 +70,7 @@ class CategoryController extends Controller
                 'slug' => $category->slug,
                 'description' => $category->description,
                 'image_url' => $category->image_url,
+                'voting_status' => $category->voting_status,
                 'has_voted' => (bool) $vote,
                 'voted_nominee_id' => $vote?->nominee_id,
                 'winner' => $this->winnerPayload($category),

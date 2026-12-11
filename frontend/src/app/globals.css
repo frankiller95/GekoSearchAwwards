@@ -28,3 +28,13 @@ body {
   background-clip: text;
   color: transparent;
 }
+
+/* Al imprimir el sobre de resultados solo se imprime la hoja. */
+@media print {
+  body:has(.print-sheet) > *:not(.print-sheet) {
+    display: none !important;
+  }
+  body:has(.print-sheet) {
+    background: #fff !important;
+  }
+}
