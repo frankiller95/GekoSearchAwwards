@@ -22,7 +22,7 @@ class NomineeSeeder extends Seeder
         'Agustín Rentería' => 'agustin-renteria',
         'Samuel Chica' => 'samuel-chica',
         'Edinson Tayakee' => 'edinson-tayakee',
-        'Shelsin Tabares' => null,
+        'Shelsin Tabares' => 'shelsin-tabares',
         'Brenda Echeverry' => 'brenda-echeverry',
         'Esteban Martínez' => 'esteban-martinez',
         'Sebastián Córdoba' => 'sebastian-cordoba',
