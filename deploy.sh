@@ -14,7 +14,10 @@ git pull --ff-only
 
 cd "$APP_DIR/backend"
 echo "==> Dependencias PHP"
-"$PHP" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
+# --no-scripts: en Hostinger proc_open está deshabilitado y Composer falla al lanzar
+# los scripts de Laravel. Se ejecuta package:discover directamente con artisan.
+"$PHP" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction --no-scripts
+"$PHP" artisan package:discover --ansi
 
 echo "==> Migraciones (solo las pendientes; no borra tablas ni datos)"
 # IMPORTANTE: usar únicamente "migrate". Nunca migrate:fresh, migrate:refresh,
