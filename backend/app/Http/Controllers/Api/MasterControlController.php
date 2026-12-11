@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -44,6 +45,27 @@ class MasterControlController extends Controller
                 Category::STATUS_CLOSED => "Votación cerrada: {$category->name}.",
                 default => "Categoría oculta: {$category->name}.",
             },
+            'data' => $this->payload($category),
+        ]);
+    }
+
+    /**
+     * Reinicia la votación de una categoría: borra todos sus votos (y el ganador, si ya se había calculado).
+     * Los dispositivos que ya votaron pueden volver a votar.
+     */
+    public function resetVotes(Category $category): JsonResponse
+    {
+        $deleted = DB::transaction(function () use ($category) {
+            $category->winner()->delete();
+
+            return $category->votes()->delete();
+        });
+
+        $category->loadCount(['nominees', 'votes']);
+        $category->load(['nominees' => fn ($q) => $q->withCount('votes')->withMax('votes', 'created_at')]);
+
+        return response()->json([
+            'message' => "Votación reiniciada: {$category->name} ({$deleted} ".($deleted === 1 ? 'voto borrado' : 'votos borrados').').',
             'data' => $this->payload($category),
         ]);
     }

@@ -12,7 +12,7 @@ class CategoryController extends Controller
 {
     /**
      * Lista de categorías visibles (habilitadas desde el control maestro), con el ganador si ya fue revelado
-     * y si la IP actual ya votó en cada una.
+     * y si este dispositivo ya votó en cada una.
      */
     public function index(Request $request): JsonResponse
     {
@@ -25,7 +25,7 @@ class CategoryController extends Controller
             ->orderBy('id')
             ->get();
 
-        $votedCategoryIds = Vote::where('ip_address', $request->ip())
+        $votedCategoryIds = Vote::where('voter_id', $request->attributes->get('voter_id'))
             ->pluck('nominee_id', 'category_id');
 
         return response()->json([
@@ -59,7 +59,7 @@ class CategoryController extends Controller
         $category->load(['nominees', 'winner.nominee']);
 
         $vote = Vote::where('category_id', $category->id)
-            ->where('ip_address', $request->ip())
+            ->where('voter_id', $request->attributes->get('voter_id'))
             ->first();
 
         return response()->json([

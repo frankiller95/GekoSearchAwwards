@@ -72,6 +72,31 @@ export function MasterControl() {
     }
   }
 
+  async function resetVotes(cat: MasterControlCategory) {
+    const total = `${cat.votes_count} ${cat.votes_count === 1 ? "voto" : "votos"}`;
+    if (
+      !confirm(
+        `¿Estás seguro de reiniciar la votación de "${cat.name}"?\n\nSe borrarán ${total} y no se pueden recuperar. Todos podrán volver a votar en esta categoría.`,
+      )
+    )
+      return;
+
+    setBusy(cat.slug);
+    setError(null);
+    try {
+      const res = await api<{ message: string; data: MasterControlCategory }>(`/admin/categories/${cat.slug}/votes`, {
+        method: "DELETE",
+        headers: { "X-Admin-Key": key },
+      });
+      setNotice(res.message);
+      setCategories((prev) => prev?.map((c) => (c.id === res.data.id ? res.data : c)) ?? null);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
   if (!categories) {
     return (
       <form
@@ -187,6 +212,18 @@ export function MasterControl() {
             )}
 
             {cat.voting_status !== "hidden" && <LiveBreakdown category={cat} />}
+
+            {cat.votes_count > 0 && (
+              <div className="flex justify-end">
+                <button
+                  onClick={() => resetVotes(cat)}
+                  disabled={isBusy}
+                  className="whitespace-nowrap rounded-full border border-red-400/40 px-4 py-2 text-xs uppercase tracking-wider text-red-300 transition hover:bg-red-500/10 disabled:opacity-40"
+                >
+                  ↺ Reiniciar votos
+                </button>
+              </div>
+            )}
           </section>
         );
       })}

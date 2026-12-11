@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Vote extends Model
 {
-    protected $fillable = ['category_id', 'nominee_id', 'ip_address', 'user_agent'];
+    protected $fillable = ['category_id', 'nominee_id', 'voter_id', 'ip_address', 'user_agent'];
 
-    protected $hidden = ['ip_address', 'user_agent'];
+    protected $hidden = ['voter_id', 'ip_address', 'user_agent'];
 
     public function category(): BelongsTo
     {

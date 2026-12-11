@@ -1,8 +1,8 @@
-:HL["/_next/static/chunks/36qjsvutoo8rs.css","style"]
+:HL["/_next/static/chunks/3oc1bzlcnoaz_.css","style"]
 :HL["/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/47bc4ee240b788ba-s.p.3nglv5iys3s0a.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/4bd950c905cec094-s.p.2cu9iw-l3ih8o.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"ganadores","h":96,"c":"$Q2"}]]
-0:{"b":"ehrWR9E_rvOOuFC3kfCFl","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"UJPKG1nvzLzNHU9KzrNn_","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

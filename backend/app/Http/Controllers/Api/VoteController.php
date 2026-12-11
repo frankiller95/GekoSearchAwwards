@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 class VoteController extends Controller
 {
     /**
-     * Registra un voto. Una IP solo puede votar una vez por categoría.
+     * Registra un voto. Cada dispositivo (cookie geko_voter) solo puede votar una vez por categoría.
      */
     public function store(Request $request, Category $category): JsonResponse
     {
@@ -37,9 +37,10 @@ class VoteController extends Controller
             return response()->json(['message' => 'El nominado no pertenece a esta categoría.'], 422);
         }
 
-        $ip = $request->ip();
+        // Identificador del dispositivo (cookie), ver EnsureVoterId. La IP se guarda solo como referencia.
+        $voterId = (string) $request->attributes->get('voter_id');
 
-        if (Vote::where('category_id', $category->id)->where('ip_address', $ip)->exists()) {
+        if (Vote::where('category_id', $category->id)->where('voter_id', $voterId)->exists()) {
             return response()->json(['message' => 'Ya registraste tu voto en esta categoría.'], 409);
         }
 
@@ -47,11 +48,12 @@ class VoteController extends Controller
             Vote::create([
                 'category_id' => $category->id,
                 'nominee_id' => $nominee->id,
-                'ip_address' => $ip,
+                'voter_id' => $voterId,
+                'ip_address' => (string) $request->ip(),
                 'user_agent' => Str::limit((string) $request->userAgent(), 250, ''),
             ]);
         } catch (UniqueConstraintViolationException) {
-            // Dos peticiones simultáneas desde la misma IP.
+            // Dos peticiones simultáneas desde el mismo dispositivo.
             return response()->json(['message' => 'Ya registraste tu voto en esta categoría.'], 409);
         }
 

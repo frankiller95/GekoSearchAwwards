@@ -5,13 +5,17 @@ use App\Http\Controllers\Api\MasterControlController;
 use App\Http\Controllers\Api\VoteController;
 use App\Http\Controllers\Api\WinnerController;
 use App\Http\Middleware\EnsureAdminKey;
+use App\Http\Middleware\EnsureVoterId;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/categories', [CategoryController::class, 'index']);
-Route::get('/categories/{category}', [CategoryController::class, 'show']);
-Route::post('/categories/{category}/vote', [VoteController::class, 'store'])
-    ->middleware('throttle:30,1');
+// Votante identificado por dispositivo (cookie), no por IP: en el evento todos comparten el WiFi.
+Route::middleware(EnsureVoterId::class)->group(function () {
+    Route::get('/categories', [CategoryController::class, 'index']);
+    Route::get('/categories/{category}', [CategoryController::class, 'show']);
+    Route::post('/categories/{category}/vote', [VoteController::class, 'store'])
+        ->middleware('throttle:votes');
+});
 
 Route::get('/winners', [WinnerController::class, 'index']);
 
@@ -21,6 +25,7 @@ Route::prefix('admin')->middleware(EnsureAdminKey::class)->group(function () {
     // Control maestro: estado de la votación por categoría (hidden | open | closed).
     Route::get('/master-control', [MasterControlController::class, 'index']);
     Route::patch('/categories/{category}/status', [MasterControlController::class, 'update']);
+    Route::delete('/categories/{category}/votes', [MasterControlController::class, 'resetVotes']);
 
     Route::post('/categories/{category}/reveal-winner', [WinnerController::class, 'reveal']);
     Route::delete('/categories/{category}/winner', [WinnerController::class, 'destroy']);

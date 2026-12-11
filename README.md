@@ -17,7 +17,7 @@ Risa del año · Vejiga inquieta · Apetito voraz · Salud de cristal · Espíri
 |--------------|-------------|
 | `categories` | Categorías (nombre, slug, descripción, imagen, orden, activa). |
 | `nominees`   | Nominados de cada categoría (nombre, descripción, foto, orden). |
-| `votes`      | Un voto por **IP y categoría** (índice único `category_id + ip_address`). Guarda también el user-agent. |
+| `votes`      | Un voto por **dispositivo y categoría** (cookie `geko_voter`, índice único `category_id + voter_id`). Guarda la IP solo como referencia. Guarda también el user-agent. |
 | `winners`    | Ganador de cada categoría (único por categoría) con el total de votos y la fecha en que se reveló. |
 
 ## API (`/api`)

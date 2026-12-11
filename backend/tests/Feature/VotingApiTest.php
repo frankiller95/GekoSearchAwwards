@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Category;
 use Database\Seeders\CategorySeeder;
 use Database\Seeders\NomineeSeeder;
+use App\Http\Middleware\EnsureVoterId;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class VotingApiTest extends TestCase
@@ -20,9 +22,23 @@ class VotingApiTest extends TestCase
         Category::query()->update(['voting_status' => Category::STATUS_OPEN]);
     }
 
-    private function voteFrom(string $ip, Category $category, int $nomineeId)
+    /** UUID estable para un "dispositivo" de prueba. */
+    private function voterId(string $device): string
     {
-        return $this->withServerVariables(['REMOTE_ADDR' => $ip])
+        return preg_replace('/^(.{8})(.{4})(.{4})(.{4})(.{12})$/', '$1-$2-$3-$4-$5', md5($device));
+    }
+
+    /** Simula un dispositivo (cookie geko_voter). Todos salen por la misma IP, como en el WiFi del evento. */
+    private function asVoter(string $device): static
+    {
+        return $this->withCredentials()
+            ->withUnencryptedCookie(EnsureVoterId::COOKIE, $this->voterId($device))
+            ->withServerVariables(['REMOTE_ADDR' => '192.168.1.1']);
+    }
+
+    private function voteFrom(string $device, Category $category, int $nomineeId)
+    {
+        return $this->asVoter($device)
             ->postJson("/api/categories/{$category->slug}/vote", ['nominee_id' => $nomineeId]);
     }
 
@@ -36,7 +52,7 @@ class VotingApiTest extends TestCase
             ->assertJsonPath('data.0.has_voted', false);
     }
 
-    public function test_an_ip_can_vote_only_once_per_category(): void
+    public function test_a_device_can_vote_only_once_per_category(): void
     {
         $category = Category::first();
         [$a, $b] = $category->nominees->pluck('id')->all();
@@ -45,16 +61,38 @@ class VotingApiTest extends TestCase
         $this->voteFrom('10.0.0.1', $category, $b)->assertStatus(409);
         $this->voteFrom('10.0.0.2', $category, $b)->assertCreated();
 
-        // La misma IP sí puede votar en otra categoría.
+        // El mismo dispositivo sí puede votar en otra categoría.
         $other = Category::where('id', '!=', $category->id)->first();
         $this->voteFrom('10.0.0.1', $other, $other->nominees->first()->id)->assertCreated();
 
         $this->assertDatabaseCount('votes', 3);
 
-        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])
+        $this->asVoter('10.0.0.1')
             ->getJson("/api/categories/{$category->slug}")
             ->assertJsonPath('data.has_voted', true)
             ->assertJsonPath('data.voted_nominee_id', $a);
+    }
+
+    public function test_devices_on_the_same_wifi_vote_independently(): void
+    {
+        $category = Category::first();
+        $nominee = $category->nominees->first()->id;
+
+        // Sin cookie: el servidor le asigna un identificador al dispositivo.
+        $first = $this->withServerVariables(['REMOTE_ADDR' => '192.168.1.1'])->getJson('/api/categories');
+        $first->assertOk()->assertCookie(EnsureVoterId::COOKIE, null, false);
+        $cookie = collect($first->headers->getCookies())->firstWhere(fn ($c) => $c->getName() === EnsureVoterId::COOKIE);
+        $this->assertTrue(Str::isUuid($cookie->getValue()));
+
+        // Varios celulares con la misma IP votan cada uno una vez.
+        foreach (['ana', 'beto', 'carla'] as $device) {
+            $this->voteFrom($device, $category, $nominee)->assertCreated();
+            $this->voteFrom($device, $category, $nominee)->assertStatus(409);
+        }
+
+        $this->assertDatabaseCount('votes', 3);
+        $this->asVoter('dani')->getJson("/api/categories/{$category->slug}")->assertJsonPath('data.has_voted', false);
+        $this->asVoter('ana')->getJson("/api/categories/{$category->slug}")->assertJsonPath('data.has_voted', true);
     }
 
     public function test_rejects_a_nominee_from_another_category(): void
@@ -163,5 +201,26 @@ class VotingApiTest extends TestCase
             ->assertJsonPath('data.0.nominees.1.id', $a)
             ->assertJsonPath('data.0.nominees.1.percent', 25)
             ->assertJsonPath('data.0.nominees.2.votes', 0);
+    }
+
+    public function test_master_control_resets_the_votes_of_one_category(): void
+    {
+        [$category, $other] = Category::orderBy('id')->take(2)->get();
+        $nominee = $category->nominees->first()->id;
+
+        $this->voteFrom('ana', $category, $nominee)->assertCreated();
+        $this->voteFrom('beto', $category, $nominee)->assertCreated();
+        $this->voteFrom('ana', $other, $other->nominees->first()->id)->assertCreated();
+
+        $this->deleteJson("/api/admin/categories/{$category->slug}/votes")->assertUnauthorized();
+
+        $this->deleteJson("/api/admin/categories/{$category->slug}/votes", [], ['X-Admin-Key' => 'secret'])
+            ->assertOk()
+            ->assertJsonPath('data.votes_count', 0)
+            ->assertJsonPath('data.nominees.0.votes', 0);
+
+        // Solo se borran los votos de esa categoría, y quien ya votó puede volver a votar.
+        $this->assertDatabaseCount('votes', 1);
+        $this->voteFrom('ana', $category, $nominee)->assertCreated();
     }
 }
