@@ -15,7 +15,7 @@
 
 # next.js
 /.next/
-/out/
+# /out/ se versiona: es el build estático que se despliega en Hostinger (sin Node en el servidor)
 
 # production
 /build
@@ -41,3 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+!.env.development
+!.env.production

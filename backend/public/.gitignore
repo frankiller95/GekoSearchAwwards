@@ -1,0 +1,14 @@
+# Archivos del frontend (frontend/out) copiados aquí por deploy.sh: no se versionan en esta carpeta.
+/index.html
+/404.html
+/404/
+/*.txt
+!/robots.txt
+/_next/
+/_not-found/
+/admin/
+/categorias/
+/ganadores/
+/nominados/
+/logo-geko.svg
+/favicon.ico

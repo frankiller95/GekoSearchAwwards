@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\VoteController;
 use App\Http\Controllers\Api\WinnerController;
 use App\Http\Middleware\EnsureAdminKey;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/categories', [CategoryController::class, 'index']);
@@ -17,4 +18,13 @@ Route::prefix('admin')->middleware(EnsureAdminKey::class)->group(function () {
     Route::get('/results', [WinnerController::class, 'results']);
     Route::post('/categories/{category}/reveal-winner', [WinnerController::class, 'reveal']);
     Route::delete('/categories/{category}/winner', [WinnerController::class, 'destroy']);
+
+    // Diagnóstico: comprueba qué IP detecta Laravel (útil para configurar TRUSTED_PROXIES en el hosting).
+    Route::get('/ip', fn (Request $request) => [
+        'ip' => $request->ip(),
+        'remote_addr' => $request->server('REMOTE_ADDR'),
+        'x_forwarded_for' => $request->header('X-Forwarded-For'),
+        'x_real_ip' => $request->header('X-Real-IP'),
+        'cf_connecting_ip' => $request->header('CF-Connecting-IP'),
+    ]);
 });

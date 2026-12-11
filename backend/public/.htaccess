@@ -1,3 +1,7 @@
+# El frontend (export estático de Next.js) se copia en esta carpeta:
+# "/" sirve index.html y las rutas /api/* llegan a Laravel (index.php).
+DirectoryIndex index.html index.php
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

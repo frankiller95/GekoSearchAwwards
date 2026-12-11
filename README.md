@@ -5,7 +5,7 @@ Monorepo con dos aplicaciones:
 | Carpeta     | Tecnología            | Qué hace                                         |
 |-------------|-----------------------|--------------------------------------------------|
 | `backend/`  | Laravel 12 (PHP 8.2+) | API REST, base de datos MySQL, control de votos  |
-| `frontend/` | Next.js 16 + Tailwind | Landing pública, página de votación y panel admin|
+| `frontend/` | Next.js 16 + Tailwind | Landing pública, votación y panel admin (export estático en `frontend/out`) |
 
 ## Categorías
 
@@ -57,15 +57,35 @@ cp .env.example .env.local  # NEXT_PUBLIC_API_URL=http://localhost:8000/api
 npm run dev                 # http://localhost:3000
 ```
 
-## Producción (Hostinger)
+## Producción (Hostinger, hosting compartido)
 
-- **Backend**: sube `backend/`, apunta el dominio/subdominio de la API a `backend/public`, ejecuta
-  `composer install --no-dev --optimize-autoloader`, crea `.env` con `APP_ENV=production`, `APP_DEBUG=false`,
-  datos de la base, `ADMIN_KEY` segura y `CORS_ALLOWED_ORIGINS=https://tu-dominio-del-frontend`; luego
-  `php artisan migrate --force && php artisan db:seed --force`.
-- **Frontend**: necesita hosting con Node.js. Directorio raíz `frontend/`, build `npm run build`,
-  start `npm start`, variable `NEXT_PUBLIC_API_URL=https://tu-api/api` (se fija en el build).
-- Si la API queda detrás de un proxy o CDN (p. ej. Cloudflare), configura `TRUSTED_PROXIES` para que la IP real del votante se lea bien.
+Un solo subdominio sirve todo: el frontend se exporta como sitio estático (`frontend/out`, se versiona en Git)
+y Laravel lo sirve desde `backend/public`; la API responde en `/api`. El servidor no necesita Node.
+
+**Antes de cada despliegue (en tu PC):** si cambiaste algo del frontend, ejecuta `npm run build` dentro de
+`frontend/` y sube a GitHub la carpeta `frontend/out` actualizada.
+
+**Primera vez (por SSH):**
+
+```bash
+cd ~/domains/frajarele.dev            # o la carpeta donde quieras el código (fuera de public_html)
+git clone https://github.com/frankiller95/GekoSearchAwwards.git gekoawards-app
+cd gekoawards-app/backend
+cp .env.example .env                  # edita: APP_ENV=production, APP_DEBUG=false, APP_URL, DB_*, ADMIN_KEY,
+nano .env                             #        CORS_ALLOWED_ORIGINS=https://gekoawards.frajarele.dev
+composer install --no-dev --optimize-autoloader
+php artisan key:generate
+php artisan migrate --force --seed    # tablas + categorías + nominados
+cd .. && bash deploy.sh               # copia el frontend a backend/public y cachea la configuración
+```
+
+Después apunta el subdominio a `gekoawards-app/backend/public` (reemplazando su `public_html` por un enlace
+simbólico: `ln -s ~/domains/frajarele.dev/gekoawards-app/backend/public <carpeta-del-subdominio>`).
+
+**Actualizaciones:** `cd ~/domains/frajarele.dev/gekoawards-app && bash deploy.sh`
+
+**Verifica la IP de los votantes:** abre `/admin` y luego `https://gekoawards.frajarele.dev/api/admin/ip` con la
+cabecera `X-Admin-Key`. Si `ip` es la de un proxy/CDN y no la tuya, configura `TRUSTED_PROXIES` en `.env`.
 
 ## Nominados y fotos
 
